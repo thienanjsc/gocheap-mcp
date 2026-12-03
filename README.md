@@ -35,9 +35,11 @@ MCP server cho [GOCheap Open API](https://developer.gocheap.app). Cho phép AI a
 
 ## Cài đặt
 
-Cần Node.js 20 trở lên. File chạy là `dist/gocheap-mcp.mjs`, đã đóng gói sẵn, không cần `npm install`.
+Cần Node.js 20 trở lên. File chạy là [`dist/gocheap-mcp.mjs`](dist/gocheap-mcp.mjs), đã đóng gói sẵn, không cần `npm install`. Base URL và API key do GOCheap gửi riêng cho từng đối tác.
 
 ### Claude Code (plugin)
+
+Đặt biến môi trường trước khi mở Claude Code:
 
 ```bash
 export GOCHEAP_API_URL=<base URL sandbox>
@@ -47,11 +49,21 @@ export GOCHEAP_API_KEY=gc_test_...
 Trong Claude Code:
 
 ```
-/plugin marketplace add <đường dẫn hoặc repo chứa thư mục này>
+/plugin marketplace add thienanjsc/gocheap-mcp
 /plugin install gocheap@gocheap
 ```
 
 Plugin gồm MCP server và skill `gocheap-dat-chuyen` hướng dẫn AI quy trình báo giá → xác nhận → đặt chuyến.
+
+### Tải file chạy
+
+Các cách cài dưới đây cần file `gocheap-mcp.mjs` trên máy:
+
+```bash
+git clone https://github.com/thienanjsc/gocheap-mcp.git
+# hoặc chỉ tải một file:
+curl -LO https://raw.githubusercontent.com/thienanjsc/gocheap-mcp/main/dist/gocheap-mcp.mjs
+```
 
 ### Claude Code (chỉ MCP)
 
@@ -90,3 +102,7 @@ npm run build   # tạo dist/gocheap-mcp.mjs
 ```
 
 Sửa `src/`, chạy `npm run build` và commit cả `dist/gocheap-mcp.mjs` (plugin cài từ git dùng trực tiếp file này).
+
+## Giấy phép
+
+[MIT](LICENSE)
