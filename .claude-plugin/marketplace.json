@@ -1,6 +1,7 @@
 {
   "name": "gocheap",
   "owner": { "name": "GOCheap" },
+  "metadata": { "description": "Plugin chính thức của GOCheap cho Claude Code: kết nối GOCheap Open API để đặt tài xế" },
   "plugins": [
     {
       "name": "gocheap",
