@@ -1,0 +1,8 @@
+{
+  "name": "gocheap",
+  "version": "0.1.0",
+  "description": "Kết nối GOCheap Open API: báo giá, đặt, tra cứu và huỷ chuyến tài xế từ Claude",
+  "author": { "name": "GOCheap" },
+  "homepage": "https://developer.gocheap.app/docs/huong-dan/mcp",
+  "keywords": ["gocheap", "mcp", "booking", "driver"]
+}

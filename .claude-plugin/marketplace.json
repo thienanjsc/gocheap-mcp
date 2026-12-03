@@ -1,0 +1,11 @@
+{
+  "name": "gocheap",
+  "owner": { "name": "GOCheap" },
+  "plugins": [
+    {
+      "name": "gocheap",
+      "source": "./",
+      "description": "Kết nối GOCheap Open API: báo giá, đặt, tra cứu và huỷ chuyến tài xế từ Claude"
+    }
+  ]
+}

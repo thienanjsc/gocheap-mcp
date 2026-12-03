@@ -1,0 +1,33 @@
+{
+  "name": "@gocheap/mcp",
+  "version": "0.1.0",
+  "description": "MCP server cho GOCheap Open API: báo giá, đặt, tra cứu và huỷ chuyến từ AI agent",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "gocheap-mcp": "dist/gocheap-mcp.mjs"
+  },
+  "files": [
+    "dist/gocheap-mcp.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/gocheap-mcp.mjs --banner:js=\"#!/usr/bin/env node\"",
+    "start": "node dist/gocheap-mcp.mjs",
+    "test": "npm run build && tsc && node --test test/"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "5.9.3",
+    "esbuild": "0.28.2"
+  },
+  "private": true
+}

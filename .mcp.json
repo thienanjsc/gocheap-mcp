@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "gocheap": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/gocheap-mcp.mjs"],
+      "env": {
+        "GOCHEAP_API_URL": "${GOCHEAP_API_URL}",
+        "GOCHEAP_API_KEY": "${GOCHEAP_API_KEY}"
+      }
+    }
+  }
+}
