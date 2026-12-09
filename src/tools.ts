@@ -69,6 +69,14 @@ const liveWriteBlocked = (): CallToolResult => ({
  */
 export const idempotencyKeyFor = (quoteId: string) => createHash('sha256').update(`gocheap-mcp:${quoteId}`).digest('hex');
 
+/** Hướng dẫn chung gửi cho AI khi kết nối, dùng cho cả bản cục bộ và bản từ xa. */
+export const serverInstructions = (mode: 'test' | 'live') =>
+  [
+    `GOCheap Open API (${mode === 'test' ? 'sandbox' : 'production'}): đặt tài xế lái hộ, taxi sân bay, xe hợp đồng.`,
+    'Quy trình đặt chuyến: list_services → search_places (nếu cần place_id) → get_quote → đọc lại mọi lựa chọn trong price_options (giá theo km, gói giờ, gói ngày) cho người dùng chọn, chờ xác nhận → create_booking với price_option_id đã chọn.',
+    'Không bao giờ tạo chuyến khi người dùng chưa đồng ý giá. Theo dõi chuyến bằng get_booking.',
+  ].join(' ');
+
 export function registerTools(server: McpServer, client: GoCheapClient): void {
   const env = client.mode === 'test' ? 'sandbox' : 'production';
 
@@ -103,8 +111,8 @@ export function registerTools(server: McpServer, client: GoCheapClient): void {
     {
       title: 'Báo giá chuyến',
       description: [
-        'Báo giá một chuyến. Trả về quote_id, giá (VND), quãng đường, giờ đón và expires_at.',
-        'Quote có hạn và chỉ dùng được một lần. Sau khi có giá, PHẢI đọc lại cho người dùng (dịch vụ, điểm đón, điểm đến, giờ đón, giá) và chờ họ đồng ý trước khi gọi create_booking.',
+        'Báo giá một chuyến. Trả về quote_id, quãng đường, giờ đón, expires_at và price_options: mọi lựa chọn giá (VND) xếp từ rẻ đến đắt, gồm giá theo km (option_id standard) và với lái hộ là các gói giờ, gói ngày.',
+        'Quote có hạn và chỉ dùng được một lần. Sau khi có giá, PHẢI đọc lại cho người dùng dịch vụ, điểm đón, điểm đến, giờ đón và TẤT CẢ lựa chọn trong price_options (tên, mô tả, giá), để người dùng chọn một lựa chọn và đồng ý trước khi gọi create_booking.',
         'pick_up_time bỏ trống là đi ngay. Chuyến hai chiều: ways = two_way và return_time.',
       ].join(' '),
       inputSchema: {
@@ -130,11 +138,16 @@ export function registerTools(server: McpServer, client: GoCheapClient): void {
         client.mode === 'live'
           ? 'Đây là chuyến THẬT: GOCheap điều phối tài xế ngay sau khi tạo.'
           : 'Chuyến sandbox: dùng simulate_booking để chuyển trạng thái.',
-        'Chỉ gọi khi người dùng đã xác nhận rõ ràng giá và thông tin chuyến trong cuộc trò chuyện; đặt user_confirmed = true để xác nhận điều đó.',
+        'Chỉ gọi khi người dùng đã chọn lựa chọn giá và xác nhận rõ ràng giá, thông tin chuyến trong cuộc trò chuyện; đặt user_confirmed = true để xác nhận điều đó.',
         'Gọi lại với cùng quote_id không tạo chuyến thứ hai.',
       ].join(' '),
       inputSchema: {
         quote_id: z.string().min(1),
+        price_option_id: z
+          .string()
+          .max(64)
+          .optional()
+          .describe('option_id người dùng đã chọn trong price_options của get_quote. Bỏ trống là default_option_id (thường là giá theo km).'),
         user_confirmed: z
           .literal(true)
           .describe('true nghĩa là người dùng đã đồng ý giá và thông tin chuyến. Không tự đặt true khi người dùng chưa xác nhận.'),

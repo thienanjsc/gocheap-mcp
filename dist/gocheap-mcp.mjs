@@ -36708,7 +36708,7 @@ var GoCheapClient = class {
       Authorization: `ApiKey ${this.config.apiKey}`,
       Accept: "application/json",
       "x-language": this.config.language,
-      "User-Agent": "gocheap-mcp/0.1.0"
+      "User-Agent": "gocheap-mcp/0.2.0"
     };
     if (options.body !== void 0) headers["Content-Type"] = "application/json";
     if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
@@ -36792,6 +36792,11 @@ var liveWriteBlocked = () => ({
   ]
 });
 var idempotencyKeyFor = (quoteId) => createHash("sha256").update(`gocheap-mcp:${quoteId}`).digest("hex");
+var serverInstructions = (mode) => [
+  `GOCheap Open API (${mode === "test" ? "sandbox" : "production"}): \u0111\u1EB7t t\xE0i x\u1EBF l\xE1i h\u1ED9, taxi s\xE2n bay, xe h\u1EE3p \u0111\u1ED3ng.`,
+  "Quy tr\xECnh \u0111\u1EB7t chuy\u1EBFn: list_services \u2192 search_places (n\u1EBFu c\u1EA7n place_id) \u2192 get_quote \u2192 \u0111\u1ECDc l\u1EA1i m\u1ECDi l\u1EF1a ch\u1ECDn trong price_options (gi\xE1 theo km, g\xF3i gi\u1EDD, g\xF3i ng\xE0y) cho ng\u01B0\u1EDDi d\xF9ng ch\u1ECDn, ch\u1EDD x\xE1c nh\u1EADn \u2192 create_booking v\u1EDBi price_option_id \u0111\xE3 ch\u1ECDn.",
+  "Kh\xF4ng bao gi\u1EDD t\u1EA1o chuy\u1EBFn khi ng\u01B0\u1EDDi d\xF9ng ch\u01B0a \u0111\u1ED3ng \xFD gi\xE1. Theo d\xF5i chuy\u1EBFn b\u1EB1ng get_booking."
+].join(" ");
 function registerTools(server, client) {
   const env = client.mode === "test" ? "sandbox" : "production";
   server.registerTool(
@@ -36823,8 +36828,8 @@ function registerTools(server, client) {
     {
       title: "B\xE1o gi\xE1 chuy\u1EBFn",
       description: [
-        "B\xE1o gi\xE1 m\u1ED9t chuy\u1EBFn. Tr\u1EA3 v\u1EC1 quote_id, gi\xE1 (VND), qu\xE3ng \u0111\u01B0\u1EDDng, gi\u1EDD \u0111\xF3n v\xE0 expires_at.",
-        "Quote c\xF3 h\u1EA1n v\xE0 ch\u1EC9 d\xF9ng \u0111\u01B0\u1EE3c m\u1ED9t l\u1EA7n. Sau khi c\xF3 gi\xE1, PH\u1EA2I \u0111\u1ECDc l\u1EA1i cho ng\u01B0\u1EDDi d\xF9ng (d\u1ECBch v\u1EE5, \u0111i\u1EC3m \u0111\xF3n, \u0111i\u1EC3m \u0111\u1EBFn, gi\u1EDD \u0111\xF3n, gi\xE1) v\xE0 ch\u1EDD h\u1ECD \u0111\u1ED3ng \xFD tr\u01B0\u1EDBc khi g\u1ECDi create_booking.",
+        "B\xE1o gi\xE1 m\u1ED9t chuy\u1EBFn. Tr\u1EA3 v\u1EC1 quote_id, qu\xE3ng \u0111\u01B0\u1EDDng, gi\u1EDD \u0111\xF3n, expires_at v\xE0 price_options: m\u1ECDi l\u1EF1a ch\u1ECDn gi\xE1 (VND) x\u1EBFp t\u1EEB r\u1EBB \u0111\u1EBFn \u0111\u1EAFt, g\u1ED3m gi\xE1 theo km (option_id standard) v\xE0 v\u1EDBi l\xE1i h\u1ED9 l\xE0 c\xE1c g\xF3i gi\u1EDD, g\xF3i ng\xE0y.",
+        "Quote c\xF3 h\u1EA1n v\xE0 ch\u1EC9 d\xF9ng \u0111\u01B0\u1EE3c m\u1ED9t l\u1EA7n. Sau khi c\xF3 gi\xE1, PH\u1EA2I \u0111\u1ECDc l\u1EA1i cho ng\u01B0\u1EDDi d\xF9ng d\u1ECBch v\u1EE5, \u0111i\u1EC3m \u0111\xF3n, \u0111i\u1EC3m \u0111\u1EBFn, gi\u1EDD \u0111\xF3n v\xE0 T\u1EA4T C\u1EA2 l\u1EF1a ch\u1ECDn trong price_options (t\xEAn, m\xF4 t\u1EA3, gi\xE1), \u0111\u1EC3 ng\u01B0\u1EDDi d\xF9ng ch\u1ECDn m\u1ED9t l\u1EF1a ch\u1ECDn v\xE0 \u0111\u1ED3ng \xFD tr\u01B0\u1EDBc khi g\u1ECDi create_booking.",
         "pick_up_time b\u1ECF tr\u1ED1ng l\xE0 \u0111i ngay. Chuy\u1EBFn hai chi\u1EC1u: ways = two_way v\xE0 return_time."
       ].join(" "),
       inputSchema: {
@@ -36847,11 +36852,12 @@ function registerTools(server, client) {
       description: [
         `T\u1EA1o chuy\u1EBFn t\u1EEB m\u1ED9t quote_id (${env}).`,
         client.mode === "live" ? "\u0110\xE2y l\xE0 chuy\u1EBFn TH\u1EACT: GOCheap \u0111i\u1EC1u ph\u1ED1i t\xE0i x\u1EBF ngay sau khi t\u1EA1o." : "Chuy\u1EBFn sandbox: d\xF9ng simulate_booking \u0111\u1EC3 chuy\u1EC3n tr\u1EA1ng th\xE1i.",
-        "Ch\u1EC9 g\u1ECDi khi ng\u01B0\u1EDDi d\xF9ng \u0111\xE3 x\xE1c nh\u1EADn r\xF5 r\xE0ng gi\xE1 v\xE0 th\xF4ng tin chuy\u1EBFn trong cu\u1ED9c tr\xF2 chuy\u1EC7n; \u0111\u1EB7t user_confirmed = true \u0111\u1EC3 x\xE1c nh\u1EADn \u0111i\u1EC1u \u0111\xF3.",
+        "Ch\u1EC9 g\u1ECDi khi ng\u01B0\u1EDDi d\xF9ng \u0111\xE3 ch\u1ECDn l\u1EF1a ch\u1ECDn gi\xE1 v\xE0 x\xE1c nh\u1EADn r\xF5 r\xE0ng gi\xE1, th\xF4ng tin chuy\u1EBFn trong cu\u1ED9c tr\xF2 chuy\u1EC7n; \u0111\u1EB7t user_confirmed = true \u0111\u1EC3 x\xE1c nh\u1EADn \u0111i\u1EC1u \u0111\xF3.",
         "G\u1ECDi l\u1EA1i v\u1EDBi c\xF9ng quote_id kh\xF4ng t\u1EA1o chuy\u1EBFn th\u1EE9 hai."
       ].join(" "),
       inputSchema: {
         quote_id: external_exports.string().min(1),
+        price_option_id: external_exports.string().max(64).optional().describe("option_id ng\u01B0\u1EDDi d\xF9ng \u0111\xE3 ch\u1ECDn trong price_options c\u1EE7a get_quote. B\u1ECF tr\u1ED1ng l\xE0 default_option_id (th\u01B0\u1EDDng l\xE0 gi\xE1 theo km)."),
         user_confirmed: external_exports.literal(true).describe("true ngh\u0129a l\xE0 ng\u01B0\u1EDDi d\xF9ng \u0111\xE3 \u0111\u1ED3ng \xFD gi\xE1 v\xE0 th\xF4ng tin chuy\u1EBFn. Kh\xF4ng t\u1EF1 \u0111\u1EB7t true khi ng\u01B0\u1EDDi d\xF9ng ch\u01B0a x\xE1c nh\u1EADn."),
         customer: external_exports.object({
           name: external_exports.string().min(1).max(100),
@@ -36969,14 +36975,8 @@ async function main() {
   const config2 = loadConfig();
   const client = new GoCheapClient(config2);
   const server = new McpServer(
-    { name: "gocheap", version: "0.1.0" },
-    {
-      instructions: [
-        `GOCheap Open API (${config2.mode === "test" ? "sandbox" : "production"}): \u0111\u1EB7t t\xE0i x\u1EBF l\xE1i h\u1ED9, taxi s\xE2n bay, xe h\u1EE3p \u0111\u1ED3ng.`,
-        "Quy tr\xECnh \u0111\u1EB7t chuy\u1EBFn: list_services \u2192 search_places (n\u1EBFu c\u1EA7n place_id) \u2192 get_quote \u2192 \u0111\u1ECDc l\u1EA1i gi\xE1 v\xE0 th\xF4ng tin cho ng\u01B0\u1EDDi d\xF9ng, ch\u1EDD x\xE1c nh\u1EADn \u2192 create_booking.",
-        "Kh\xF4ng bao gi\u1EDD t\u1EA1o chuy\u1EBFn khi ng\u01B0\u1EDDi d\xF9ng ch\u01B0a \u0111\u1ED3ng \xFD gi\xE1. Theo d\xF5i chuy\u1EBFn b\u1EB1ng get_booking."
-      ].join(" ")
-    }
+    { name: "gocheap", version: "0.2.0" },
+    { instructions: serverInstructions(config2.mode) }
   );
   registerTools(server, client);
   await server.connect(new StdioServerTransport());

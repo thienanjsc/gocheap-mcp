@@ -1,0 +1,9 @@
+services:
+  gocheap-mcp-http:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8096:8096" # chỉ mở cho nginx trên cùng máy

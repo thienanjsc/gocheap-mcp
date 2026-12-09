@@ -1,5 +1,7 @@
 node_modules/
 dist/*
 !dist/gocheap-mcp.mjs
+!dist/gocheap-mcp-http.mjs
 *.log
 .env
+deploy/.env

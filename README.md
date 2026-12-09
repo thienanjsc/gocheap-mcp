@@ -93,15 +93,42 @@ Thêm vào file cấu hình MCP của ứng dụng (`claude_desktop_config.json`
 }
 ```
 
+## Bản từ xa (Claude.ai, ChatGPT)
+
+[`dist/gocheap-mcp-http.mjs`](dist/gocheap-mcp-http.mjs) là cùng bộ công cụ, chạy trên máy chủ GOCheap qua HTTP (Streamable HTTP). Người dùng không cần cài gì: họ thêm địa chỉ `https://<máy chủ>/mcp` vào ứng dụng AI, rồi đăng nhập bằng API key đối tác ở trang của GOCheap.
+
+Cách đăng nhập: Claude.ai và ChatGPT kết nối bằng OAuth (đăng ký client động, PKCE). Ở bước uỷ quyền, máy chủ hiện trang nhập API key, gọi thử `GET /services` để kiểm tra, rồi cấp token. Key được mã hoá bằng `MCP_SECRET` bên trong token (AES-256-GCM), không lưu xuống đĩa và không trả về cho AI. Access token sống 1 giờ, refresh token 30 ngày; key bị thu hồi ở GOCheap thì token cũng hết tác dụng. Key `gc_test_` đi sandbox, `gc_live_` đi production.
+
+### Triển khai
+
+```bash
+npm install && npm run build                 # hoặc dùng sẵn dist/gocheap-mcp-http.mjs đã commit
+cp deploy/.env.example deploy/.env           # điền MCP_PUBLIC_URL, MCP_SECRET, base URL Open API
+cd deploy && docker compose up -d --build
+```
+
+Đặt nginx (mẫu ở `deploy/nginx.conf.example`) với HTTPS trước cổng 8096. Kiểm tra: `curl https://<máy chủ>/healthz` và `curl https://<máy chủ>/.well-known/oauth-authorization-server`.
+
+Không dùng Docker thì chạy thẳng: `node dist/gocheap-mcp-http.mjs` với các biến trong `deploy/.env.example`.
+
+Lưu ý: Open API thấy mọi lệnh gọi đến từ IP máy chủ MCP. Đối tác đang bật giới hạn IP cần được thêm IP này, nếu không trang đăng nhập sẽ báo lỗi.
+
+### Người dùng kết nối
+
+- **Claude.ai**: Settings → Connectors → Add custom connector, dán `https://<máy chủ>/mcp`, bấm Connect, nhập API key.
+- **ChatGPT**: bật Developer mode trong Settings → Apps & Connectors, tạo connector với địa chỉ trên, chọn xác thực OAuth, rồi nhập API key khi được hỏi.
+
+Vị trí menu có thể khác theo gói tài khoản và phiên bản ứng dụng.
+
 ## Phát triển
 
 ```bash
 npm install
-npm test        # build + kiểm tra cấu hình, header, xử lý lỗi
-npm run build   # tạo dist/gocheap-mcp.mjs
+npm test        # build + kiểm tra cấu hình, header, xử lý lỗi, luồng OAuth của bản từ xa
+npm run build   # tạo dist/gocheap-mcp.mjs và dist/gocheap-mcp-http.mjs
 ```
 
-Sửa `src/`, chạy `npm run build` và commit cả `dist/gocheap-mcp.mjs` (plugin cài từ git dùng trực tiếp file này).
+Sửa `src/`, chạy `npm run build` và commit cả hai file trong `dist/` (plugin cài từ git dùng trực tiếp `dist/gocheap-mcp.mjs`).
 
 ## Giấy phép
 

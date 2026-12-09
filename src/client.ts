@@ -46,6 +46,23 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ClientConfig {
   };
 }
 
+/** Nhận biết sandbox/production theo tiền tố key; null nếu không giống key GOCheap. */
+export function modeOfKey(apiKey: string): Mode | null {
+  const match = /^gc_(test|live)_[\x21-\x7e]{8,200}$/.exec(apiKey);
+  if (!match) return null;
+  return match[1] === 'test' ? 'test' : 'live';
+}
+
+/** Bỏ dấu / cuối, chỉ nhận https (hoặc http tới localhost khi chạy thử). */
+export function normalizeBaseUrl(raw: string | undefined, name: string): string {
+  const baseUrl = (raw || '').trim().replace(/\/+$/, '');
+  if (!baseUrl) throw new Error(`Thiếu biến môi trường ${name}`);
+  if (!/^https:\/\//i.test(baseUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(baseUrl)) {
+    throw new Error(`${name} phải là địa chỉ https://`);
+  }
+  return baseUrl;
+}
+
 export interface ApiResult<T> {
   data: T;
   /** Có ở GET /bookings */
@@ -80,7 +97,7 @@ export class GoCheapClient {
       Authorization: `ApiKey ${this.config.apiKey}`,
       Accept: 'application/json',
       'x-language': this.config.language,
-      'User-Agent': 'gocheap-mcp/0.1.0',
+      'User-Agent': 'gocheap-mcp/0.2.0',
     };
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;

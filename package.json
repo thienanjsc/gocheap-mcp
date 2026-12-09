@@ -1,16 +1,21 @@
 {
   "name": "@gocheap/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server cho GOCheap Open API: báo giá, đặt, tra cứu và huỷ chuyến từ AI agent",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/thienanjsc/gocheap-mcp.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thienanjsc/gocheap-mcp.git"
+  },
   "homepage": "https://developer.gocheap.app/docs/huong-dan/mcp",
   "type": "module",
   "bin": {
-    "gocheap-mcp": "dist/gocheap-mcp.mjs"
+    "gocheap-mcp": "dist/gocheap-mcp.mjs",
+    "gocheap-mcp-http": "dist/gocheap-mcp-http.mjs"
   },
   "files": [
     "dist/gocheap-mcp.mjs",
+    "dist/gocheap-mcp-http.mjs",
     "README.md"
   ],
   "engines": {
@@ -18,15 +23,18 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/gocheap-mcp.mjs --banner:js=\"#!/usr/bin/env node\"",
+    "build": "tsc --noEmit && node scripts/build.mjs",
     "start": "node dist/gocheap-mcp.mjs",
-    "test": "npm run build && tsc && node --test test/"
+    "test": "npm run build && tsc && node --test \"test/*.test.mjs\"",
+    "start:http": "node dist/gocheap-mcp-http.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "express": "5.3.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/express": "5.0.6",
     "@types/node": "20.19.43",
     "esbuild": "0.28.2",
     "typescript": "5.9.3"

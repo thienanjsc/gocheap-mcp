@@ -12,9 +12,9 @@ Dùng các công cụ của MCP server `gocheap`.
 1. `list_services` để biết dịch vụ được mở và `car_types` (taxi sân bay, xe hợp đồng bắt buộc chọn loại xe).
 2. Điểm đón và điểm đến: gọi `search_places` lấy `place_id`. Nhiều kết quả thì hỏi lại người dùng chọn đúng địa điểm, không tự đoán.
 3. `get_quote` với dịch vụ, điểm đón, điểm đến, giờ đón (bỏ trống là đi ngay).
-4. Đọc lại cho người dùng: dịch vụ, điểm đón, điểm đến, giờ đón, giá (VND), chiều đi hay hai chiều. **Chờ người dùng đồng ý.**
+4. Đọc lại cho người dùng: dịch vụ, điểm đón, điểm đến, giờ đón, chiều đi hay hai chiều, và **mọi lựa chọn trong `price_options`** (giá theo km, gói giờ, gói ngày: tên, mô tả, giá VND). **Chờ người dùng chọn một lựa chọn và đồng ý.**
 5. Hỏi tên và số điện thoại khách nếu chưa có (tài xế gọi số này khi đến đón).
-6. `create_booking` với `quote_id` và `user_confirmed: true`. Báo lại `booking_id` và trạng thái.
+6. `create_booking` với `quote_id`, `price_option_id` của lựa chọn người dùng chọn và `user_confirmed: true`. Báo lại `booking_id` và trạng thái.
 
 Quote hết hạn sau vài phút (`expires_at`). Hết hạn hoặc `create_booking` trả `quote_expired` thì báo giá lại và xin xác nhận lại nếu giá thay đổi.
 
